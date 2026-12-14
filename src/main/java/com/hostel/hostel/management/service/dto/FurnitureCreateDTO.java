@@ -5,5 +5,6 @@ import com.hostel.hostel.management.enums.FurnitureStatus;
 public record FurnitureCreateDTO(
         String furnitureType,
         Integer quantity,
-        FurnitureStatus status
+        FurnitureStatus status,
+        Long roomId
 ) {}

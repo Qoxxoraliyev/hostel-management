@@ -6,5 +6,6 @@ public record MessEmployeeCreateDTO(
         String fullName,
         String phone,
         BigDecimal salary,
-        String address
+        String address,
+        Long messId
 ) {}

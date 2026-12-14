@@ -12,7 +12,7 @@ public class FeeMapper {
         Fee f=new Fee();
         f.setMonth(dto.month());
         f.setDueDate(dto.dueDate());
-        f.setStatus(dto.status());
+        if (dto.status() != null) f.setStatus(dto.status());
         return f;
     }
 
@@ -23,7 +23,7 @@ public class FeeMapper {
                 fee.getMonth(),
                 fee.getStatus(),
                 fee.getDueDate(),
-                fee.getPayments().stream().map(PaymentMapper::toResponse).toList()
+                MapperUtils.safe(fee.getPayments()).stream().map(PaymentMapper::toResponse).toList()
         );
     }
 

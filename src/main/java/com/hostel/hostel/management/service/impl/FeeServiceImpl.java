@@ -22,14 +22,17 @@ import java.util.stream.Collectors;
 public class FeeServiceImpl implements FeeService {
 
     private final FeeRepository feeRepository;
+    private final EntityLookup lookup;
 
-    public FeeServiceImpl(FeeRepository feeRepository) {
+    public FeeServiceImpl(FeeRepository feeRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.feeRepository = feeRepository;
     }
 
     @Override
     public FeeResponseDTO create(FeeCreateDTO feeCreateDTO){
         Fee fee= FeeMapper.toEntity(feeCreateDTO);
+        fee.setStudent(lookup.student(feeCreateDTO.studentId()));
         Fee savedFee=feeRepository.save(fee);
         return FeeMapper.toResponse(savedFee);
     }
@@ -41,6 +44,7 @@ public class FeeServiceImpl implements FeeService {
         Fee fee=getFeeOrThrow(feeId);
         fee.setMonth(feeCreateDTO.month());
         fee.setDueDate(feeCreateDTO.dueDate());
+        if (feeCreateDTO.status() != null) fee.setStatus(feeCreateDTO.status());
         Fee updatedFee=feeRepository.save(fee);
         return FeeMapper.toResponse(updatedFee);
     }

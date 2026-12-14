@@ -6,5 +6,6 @@ import com.hostel.hostel.management.enums.CleaningStatus;
 public record RoomCreateDTO(
         Integer roomNumber,
         Integer capacity,
-        CleaningStatus status
+        CleaningStatus status,
+        Long floorId
         ) {}

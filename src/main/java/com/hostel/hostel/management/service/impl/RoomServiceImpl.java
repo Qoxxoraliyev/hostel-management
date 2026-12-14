@@ -21,14 +21,17 @@ import java.util.stream.Collectors;
 public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
+    private final EntityLookup lookup;
 
-    public RoomServiceImpl(RoomRepository roomRepository) {
+    public RoomServiceImpl(RoomRepository roomRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.roomRepository = roomRepository;
     }
 
     @Override
     public RoomResponseDTO create(RoomCreateDTO roomCreateDTO){
         Room room= RoomMapper.toEntity(roomCreateDTO);
+        room.setFloor(lookup.floor(roomCreateDTO.floorId()));
         Room saved=roomRepository.save(room);
         return RoomMapper.toResponse(saved);
     }
@@ -39,6 +42,8 @@ public class RoomServiceImpl implements RoomService {
         Room room=getRoomOrThrow(roomId);
         room.setRoomNumber(roomCreateDTO.roomNumber());
         room.setCapacity(roomCreateDTO.capacity());
+        if (roomCreateDTO.status() != null) room.setCleaningStatus(roomCreateDTO.status());
+        if (roomCreateDTO.floorId() != null) room.setFloor(lookup.floor(roomCreateDTO.floorId()));
         Room saved=roomRepository.save(room);
         return RoomMapper.toResponse(saved);
     }

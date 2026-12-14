@@ -20,8 +20,10 @@ import java.util.stream.Collectors;
 public class VisitorServiceImpl implements VisitorService {
 
     private final VisitorRepository visitorRepository;
+    private final EntityLookup lookup;
 
-    public VisitorServiceImpl(VisitorRepository visitorRepository) {
+    public VisitorServiceImpl(VisitorRepository visitorRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.visitorRepository = visitorRepository;
     }
 
@@ -29,6 +31,7 @@ public class VisitorServiceImpl implements VisitorService {
     @Override
     public VisitorResponseDTO create(VisitorCreateDTO visitorCreateDTO){
         Visitor visitor= VisitorMapper.toEntity(visitorCreateDTO);
+        if (visitorCreateDTO.studentId() != null) visitor.setStudent(lookup.student(visitorCreateDTO.studentId()));
         Visitor saved=visitorRepository.save(visitor);
         return VisitorMapper.toResponse(saved);
     }
@@ -38,9 +41,9 @@ public class VisitorServiceImpl implements VisitorService {
     public VisitorResponseDTO update(Long visitorId,VisitorCreateDTO visitorCreateDTO){
         Visitor visitor=getVisitorOrThrow(visitorId);
         visitor.setVisitDate(visitorCreateDTO.visitDate());
-        visitor.setTimeOut(visitorCreateDTO.timeOut());
+        visitor.setTimeOut(visitorCreateDTO.timeOut() == null ? null : java.sql.Time.valueOf(visitorCreateDTO.timeOut()));
         visitor.setName(visitorCreateDTO.name());
-        visitor.setTimeIn(visitorCreateDTO.timeIn());
+        visitor.setTimeIn(visitorCreateDTO.timeIn() == null ? null : java.sql.Time.valueOf(visitorCreateDTO.timeIn()));
         Visitor saved=visitorRepository.save(visitor);
         return VisitorMapper.toResponse(saved);
     }
@@ -74,7 +77,7 @@ public class VisitorServiceImpl implements VisitorService {
 
     private Visitor getVisitorOrThrow(Long visitorId){
         return visitorRepository.findById(visitorId)
-                .orElseThrow(()->new AppException(ErrorCode.STUDENT_NOT_FOUND,"Student not found with id: "+visitorId));
+                .orElseThrow(()->new AppException(ErrorCode.VISITOR_NOT_FOUND,"Visitor not found with id: "+visitorId));
     }
 
 

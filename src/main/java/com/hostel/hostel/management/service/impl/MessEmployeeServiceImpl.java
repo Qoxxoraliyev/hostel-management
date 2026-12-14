@@ -20,8 +20,10 @@ import java.util.stream.Collectors;
 public class MessEmployeeServiceImpl implements MessEmployeeService {
 
     private final MessEmployeeRepository messEmployeeRepository;
+    private final EntityLookup lookup;
 
-    public MessEmployeeServiceImpl(MessEmployeeRepository messEmployeeRepository) {
+    public MessEmployeeServiceImpl(MessEmployeeRepository messEmployeeRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.messEmployeeRepository = messEmployeeRepository;
     }
 
@@ -29,6 +31,7 @@ public class MessEmployeeServiceImpl implements MessEmployeeService {
     @Override
     public MessEmployeeResponseDTO create(MessEmployeeCreateDTO messEmployeeCreateDTO){
         MessEmployee messEmployee= MessEmployeeMapper.toEntity(messEmployeeCreateDTO);
+        messEmployee.setMess(lookup.mess(messEmployeeCreateDTO.messId()));
         MessEmployee saved=messEmployeeRepository.save(messEmployee);
         return MessEmployeeMapper.toResponse(saved);
     }

@@ -52,7 +52,7 @@ public class RoomRepositoryTests {
         Room saved=roomRepository.save(room);
         assertNotNull(saved.getRoomId());
         Optional<Room> result=roomRepository.findById(room.getRoomId());
-        assertFalse(result.isPresent());
+        assertTrue(result.isPresent());
     }
 
 

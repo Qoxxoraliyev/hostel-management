@@ -10,5 +10,6 @@ public record StudentCreateDTO(
         String fullName,
         Integer age,
         String phone,
-        LocalDate dob
+        LocalDate dob,
+        Long roomId
 ) {}

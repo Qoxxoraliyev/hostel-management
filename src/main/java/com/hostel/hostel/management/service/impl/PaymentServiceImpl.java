@@ -26,8 +26,10 @@ import java.util.stream.Collectors;
 public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
+    private final EntityLookup lookup;
 
-    public PaymentServiceImpl(PaymentRepository paymentRepository) {
+    public PaymentServiceImpl(PaymentRepository paymentRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.paymentRepository = paymentRepository;
     }
 
@@ -35,6 +37,8 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentResponseDTO create(PaymentCreateDTO paymentCreateDTO){
         Payment payment= PaymentMapper.toEntity(paymentCreateDTO);
+        payment.setStudent(lookup.student(paymentCreateDTO.studentId()));
+        if (paymentCreateDTO.feeId() != null) payment.setFee(lookup.fee(paymentCreateDTO.feeId()));
         Payment saved=paymentRepository.save(payment);
         return PaymentMapper.toResponse(saved);
     }

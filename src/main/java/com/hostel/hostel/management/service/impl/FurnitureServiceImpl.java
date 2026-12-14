@@ -22,8 +22,10 @@ import java.util.stream.Collectors;
 public class FurnitureServiceImpl implements FurnitureService {
 
     private final FurnitureRepository furnitureRepository;
+    private final EntityLookup lookup;
 
-    public FurnitureServiceImpl(FurnitureRepository furnitureRepository) {
+    public FurnitureServiceImpl(FurnitureRepository furnitureRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.furnitureRepository = furnitureRepository;
     }
 
@@ -31,6 +33,7 @@ public class FurnitureServiceImpl implements FurnitureService {
     @Override
     public FurnitureResponseDTO create(FurnitureCreateDTO furnitureCreateDTO) {
         Furniture furniture = FurnitureMapper.toEntity(furnitureCreateDTO);
+        furniture.setRoom(lookup.room(furnitureCreateDTO.roomId()));
         Furniture saved = furnitureRepository.save(furniture);
         return FurnitureMapper.toResponse(saved);
     }
@@ -41,6 +44,7 @@ public class FurnitureServiceImpl implements FurnitureService {
         Furniture furniture = getFurnitureOrThrow(furnitureId);
         furniture.setFurnitureType(furnitureCreateDTO.furnitureType());
         furniture.setQuantity(furnitureCreateDTO.quantity());
+        if (furnitureCreateDTO.status() != null) furniture.setStatus(furnitureCreateDTO.status());
         Furniture saved = furnitureRepository.save(furniture);
         return FurnitureMapper.toResponse(saved);
     }

@@ -4,5 +4,6 @@ import java.math.BigDecimal;
 
 public record MessCreateDTO(
         BigDecimal monthlyExpenses,
-        String messTiming
+        String messTiming,
+        Long hostelId
 ) {}

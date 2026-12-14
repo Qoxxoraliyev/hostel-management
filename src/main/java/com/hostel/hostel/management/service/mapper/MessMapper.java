@@ -20,7 +20,7 @@ public class MessMapper {
                 m.getMessId(),
                 m.getMonthlyExpenses(),
                 m.getMessTiming(),
-                m.getMessEmployees().stream().map(MessEmployeeMapper::toResponse).toList()
+                MapperUtils.safe(m.getMessEmployees()).stream().map(MessEmployeeMapper::toResponse).toList()
         );
     }
 

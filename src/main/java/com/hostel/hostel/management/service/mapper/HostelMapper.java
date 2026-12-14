@@ -14,6 +14,7 @@ public class HostelMapper {
         h.setName(dto.name());
         h.setTotalRooms(dto.totalRooms());
         h.setLocation(dto.location());
+        h.setActive(dto.active() == null || dto.active());
         return h;
     }
 

@@ -20,10 +20,12 @@ import java.util.stream.Collectors;
 public class FloorServiceImpl implements FloorService {
 
     private final FloorRepository floorRepository;
+    private final EntityLookup lookup;
 
     private final RoomRepository roomRepository;
 
-    public FloorServiceImpl(FloorRepository floorRepository, RoomRepository roomRepository) {
+    public FloorServiceImpl(FloorRepository floorRepository, RoomRepository roomRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.floorRepository = floorRepository;
         this.roomRepository = roomRepository;
     }
@@ -32,6 +34,7 @@ public class FloorServiceImpl implements FloorService {
     @Override
     public FloorResponseDTO create(FloorCreateDTO floorCreateDTO){
         Floor floor= FloorMapper.toEntity(floorCreateDTO);
+        floor.setHostel(lookup.hostel(floorCreateDTO.hostelId()));
         Floor savedFloor=floorRepository.save(floor);
         return FloorMapper.toResponse(savedFloor);
     }
@@ -40,6 +43,7 @@ public class FloorServiceImpl implements FloorService {
     public FloorResponseDTO update(Long floorId,FloorCreateDTO floorCreateDTO){
         Floor floor=getFloorOrThrow(floorId);
         floor.setFloorNumber(floorCreateDTO.floorNumber());
+        if (floorCreateDTO.hostelId() != null) floor.setHostel(lookup.hostel(floorCreateDTO.hostelId()));
         Floor saved=floorRepository.save(floor);
         return FloorMapper.toResponse(saved);
     }

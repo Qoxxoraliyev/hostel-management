@@ -22,9 +22,9 @@ public class StudentMapper {
                 s.getAge(),
                 s.getPhone(),
                 s.getDob(),
-                s.getFees().stream().map(FeeMapper::toResponse).toList(),
-                s.getPayments().stream().map(PaymentMapper::toResponse).toList(),
-                s.getVisitors().stream().map(VisitorMapper::toResponse).toList()
+                MapperUtils.safe(s.getFees()).stream().map(FeeMapper::toResponse).toList(),
+                MapperUtils.safe(s.getPayments()).stream().map(PaymentMapper::toResponse).toList(),
+                MapperUtils.safe(s.getVisitors()).stream().map(VisitorMapper::toResponse).toList()
         );
     }
 

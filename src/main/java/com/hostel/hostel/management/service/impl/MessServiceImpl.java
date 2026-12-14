@@ -19,14 +19,17 @@ import java.util.List;
 public class MessServiceImpl implements MessService {
 
     private final MessRepository messRepository;
+    private final EntityLookup lookup;
 
-    public MessServiceImpl(MessRepository messRepository) {
+    public MessServiceImpl(MessRepository messRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.messRepository = messRepository;
     }
 
     @Override
     public MessResponseDTO create(MessCreateDTO messCreateDTO){
         Mess mess= MessMapper.toEntity(messCreateDTO);
+        mess.setHostel(lookup.hostel(messCreateDTO.hostelId()));
         Mess saved=messRepository.save(mess);
         return MessMapper.toResponseDTO(saved);
     }

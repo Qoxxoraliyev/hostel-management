@@ -1,6 +1,9 @@
 package com.hostel.hostel.management.service.impl;
 
 import com.hostel.hostel.management.config.Constants;
+import com.hostel.hostel.management.config.DemoDataSeeder;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.hostel.hostel.management.entity.Authority;
 import com.hostel.hostel.management.entity.User;
 import com.hostel.hostel.management.exceptions.*;
@@ -153,6 +156,7 @@ public class UserServiceImpl implements UserService {
     public Optional<AdminUserDTO> updateUser(AdminUserDTO dto) {
         return userRepository.findById(dto.getId())
                 .map(user -> {
+                    protectDemoAccount(user.getLogin());
                     user.setFirstName(dto.getFirstName());
                     user.setLastName(dto.getLastName());
                     user.setEmail(dto.getEmail());
@@ -172,6 +176,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(String login) {
+        protectDemoAccount(login);
         userRepository.findOneByLogin(login)
                 .ifPresent(userRepository::delete);
     }
@@ -183,6 +188,8 @@ public class UserServiceImpl implements UserService {
         User user = SecurityUtils.getCurrentUserLogin()
                 .flatMap(userRepository::findOneByLogin)
                 .orElseThrow(InvalidPasswordException::new);
+
+        protectDemoAccount(user.getLogin());
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new InvalidPasswordException();
@@ -220,4 +227,11 @@ public class UserServiceImpl implements UserService {
     }
 
 
+
+    /** Demo accounts are shared by everyone trying the live demo, so they stay read-only. */
+    private void protectDemoAccount(String login) {
+        if (login != null && DemoDataSeeder.DEMO_LOGINS.contains(login.toLowerCase(Locale.ENGLISH))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Demo accounts cannot be modified or deleted");
+        }
+    }
 }

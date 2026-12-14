@@ -9,5 +9,6 @@ import java.time.LocalDate;
 public record FeeCreateDTO(
         BigDecimal month,
         FeeStatus status,
-        LocalDate dueDate
+        LocalDate dueDate,
+        Long studentId
         ) {}

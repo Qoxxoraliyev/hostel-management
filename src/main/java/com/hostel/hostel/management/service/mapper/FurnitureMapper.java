@@ -10,7 +10,7 @@ public class FurnitureMapper {
         Furniture f=new Furniture();
         f.setFurnitureType(dto.furnitureType());
         f.setQuantity(dto.quantity());
-        f.setStatus(dto.status());
+        if (dto.status() != null) f.setStatus(dto.status());
         return f;
     }
 

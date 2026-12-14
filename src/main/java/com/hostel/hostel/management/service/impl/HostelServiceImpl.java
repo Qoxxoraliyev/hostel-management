@@ -64,6 +64,7 @@ public class HostelServiceImpl implements HostelService {
         hostel.setLocation(hostelCreateDTO.location());
         hostel.setName(hostelCreateDTO.name());
         hostel.setTotalRooms(hostelCreateDTO.totalRooms());
+        if (hostelCreateDTO.active() != null) hostel.setActive(hostelCreateDTO.active());
         Hostel updatedHostel=hostelRepository.save(hostel);
         return HostelMapper.hostelDetailDTO(updatedHostel);
     }
@@ -169,9 +170,6 @@ public class HostelServiceImpl implements HostelService {
     public List<HostelExpensesResponseDTO> getExpenses(Long hostelId) {
         List<HostelExpenses> expenses =
                 hostelExpensesRepository.findByHostelHostelId(hostelId);
-        if (expenses.isEmpty()) {
-            throw new RuntimeException("Expenses not found for hostel id: " + hostelId);
-        }
         return expenses.stream()
                 .map(HostelExpenseMapper::hostelExpensesResponseDTO)
                 .toList();

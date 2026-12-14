@@ -1,5 +1,6 @@
 package com.hostel.hostel.management.service.impl;
 
+import com.hostel.hostel.management.entity.Room;
 import com.hostel.hostel.management.entity.Student;
 import com.hostel.hostel.management.enums.ErrorCode;
 import com.hostel.hostel.management.exceptions.AppException;
@@ -20,14 +21,22 @@ import java.util.stream.Collectors;
 public class StudentServiceImpl implements StudentService {
 
     private final StudentRepository studentRepository;
+    private final EntityLookup lookup;
 
-    public StudentServiceImpl(StudentRepository studentRepository) {
+    public StudentServiceImpl(StudentRepository studentRepository, EntityLookup lookup) {
+        this.lookup = lookup;
         this.studentRepository = studentRepository;
     }
 
     @Override
     public StudentResponseDTO create(StudentCreateDTO studentCreateDTO){
         Student student= StudentMapper.toEntity(studentCreateDTO);
+        Room room = lookup.room(studentCreateDTO.roomId());
+        int occupied = room.getStudents() == null ? 0 : room.getStudents().size();
+        if (occupied >= room.getCapacity()) {
+            throw new IllegalStateException("Room " + room.getRoomNumber() + " is full (capacity " + room.getCapacity() + ")");
+        }
+        student.setRoom(room);
         Student saved=studentRepository.save(student);
         return StudentMapper.toResponse(saved);
     }
@@ -39,6 +48,7 @@ public class StudentServiceImpl implements StudentService {
         student.setPhone(studentCreateDTO.phone());
         student.setAge(studentCreateDTO.age());
         student.setFullName(studentCreateDTO.fullName());
+        if (studentCreateDTO.roomId() != null) student.setRoom(lookup.room(studentCreateDTO.roomId()));
         Student saved=studentRepository.save(student);
         return StudentMapper.toResponse(saved);
     }

@@ -11,5 +11,7 @@ public record PaymentCreateDTO(
         BigDecimal amountPaid,
         LocalDate paymentDate,
         PaymentMethod paymentMethod,
-        PaymentStatus paymentStatus
+        PaymentStatus paymentStatus,
+        Long studentId,
+        Long feeId
 ) {}

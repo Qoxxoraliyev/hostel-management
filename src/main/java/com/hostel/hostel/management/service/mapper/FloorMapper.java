@@ -17,7 +17,7 @@ public class FloorMapper {
         return new FloorResponseDTO(
                 f.getFloorId(),
                 f.getFloorNumber(),
-                f.getRooms().stream().map(RoomMapper::toResponse).toList()
+                MapperUtils.safe(f.getRooms()).stream().map(RoomMapper::toResponse).toList()
         );
     }
 
